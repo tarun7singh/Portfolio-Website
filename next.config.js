@@ -1,8 +1,4 @@
 module.exports = {
-  i18n: {
-    locales: ["en"],
-    defaultLocale: "en",
-  },
   async rewrites() {
     return [
       {
@@ -20,7 +16,7 @@ module.exports = {
     ];
   },
   // This is required to support PostHog trailing slash API requests
-  trailingSlash: true, 
+  trailingSlash: true,
   async headers() {
     return [
       {
