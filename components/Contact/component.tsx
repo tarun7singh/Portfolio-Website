@@ -4,6 +4,7 @@ import { FC } from "react";
 export const Contact: FC = () => {
   return (
     <Section
+      id="contact"
       className="mt-20 mb-16 md:mt-28"
       title={"Wanna reach out?"}
       description={

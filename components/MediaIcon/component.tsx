@@ -9,12 +9,13 @@ export const MediaIcon: FC<Props> = ({
   href,
   className,
   ariaLabel,
+  rel = "noopener noreferrer",
 }: Props) => {
   return (
     <motion.a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel={rel}
       whileHover="hover"
       initial="initial"
       className={clsx("relative", className)}
