@@ -5,7 +5,7 @@ test("has title", async ({ page }) => {
 
   // Expect a title "to contain" a substring.
   await expect(page).toHaveTitle(
-    /Tarun Singh | Senior Software Engineer | AI and Full Stack/
+    /Tarun Singh | Senior Software Engineer at Criteria Corp/
   );
 });
 

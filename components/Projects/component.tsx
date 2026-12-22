@@ -38,7 +38,7 @@ export const Projects: FC = () => {
       <Container className="mt-8">
         <div className="grid gap-5 md:grid-cols-2">
           <motion.article
-            className="relative overflow-hidden rounded-xl border border-blue-900 bg-blue-900 p-6 text-white-900 md:col-span-2 md:p-8"
+            className="relative overflow-hidden rounded-xl border border-[#2347c9] bg-[#2347c9] p-6 text-white-900 md:col-span-2 md:p-8"
             whileHover={{ y: -4 }}
             transition={{ duration: 0.2 }}
           >
@@ -46,21 +46,21 @@ export const Projects: FC = () => {
             <div className="absolute -bottom-24 right-20 h-56 w-56 rounded-full border border-white-900 opacity-10" />
             <div className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
               <div>
-                <p className="mb-5 text-sm font-medium uppercase tracking-[0.2em] text-white-700">
+                <p className="mb-5 text-sm font-medium uppercase tracking-[0.2em] text-white-900">
                   Featured project · 01
                 </p>
                 <h3 className="text-3xl font-bold md:text-4xl">Coach Bo</h3>
-                <p className="mt-2 text-lg font-medium text-white-700">
+                <p className="mt-2 text-lg font-medium text-[#e5e7eb]">
                   Production agentic AI coaching assistant
                 </p>
-                <p className="mt-5 max-w-2xl text-base leading-7 text-white-700 md:text-lg">
+                <p className="mt-5 max-w-2xl text-base leading-7 text-[#e5e7eb] md:text-lg">
                   A multi-turn AI system combining AWS Bedrock, LangChain, and
                   MCP tools to deliver grounded coaching conversations with
                   identity and hallucination safeguards.
                 </p>
               </div>
               <div className="md:min-w-52">
-                <p className="mb-3 text-sm font-medium uppercase tracking-[0.15em] text-white-500">
+                <p className="mb-3 text-sm font-medium uppercase tracking-[0.15em] text-[#e5e7eb]">
                   Built with
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ export const Projects: FC = () => {
                     (technology) => (
                       <span
                         key={technology}
-                        className="rounded-full border border-white-700 px-3 py-1 text-sm text-white-700"
+                        className="rounded-full border border-[#e5e7eb]/70 px-3 py-1 text-sm text-white-900"
                       >
                         {technology}
                       </span>

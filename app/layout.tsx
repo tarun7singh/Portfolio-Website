@@ -36,11 +36,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Tarun Singh | Senior Software Engineer | AI and Full Stack",
+    default: "Tarun Singh | Senior Software Engineer at Criteria Corp",
     template: "%s | Tarun Singh",
   },
   description:
-    "Tarun Singh is a Senior Software Engineer building production AI systems and full-stack products with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
+    "Tarun Singh (tarun7singh) is a Senior Software Engineer at Criteria Corp building production AI systems (AWS Bedrock, LangChain, MCP) and full-stack apps.",
   alternates: {
     canonical: canonicalUrl,
   },
@@ -62,9 +62,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: canonicalUrl,
     siteName: "Tarun Singh",
-    title: "Tarun Singh | Senior Software Engineer",
+    title: "Tarun Singh | Senior Software Engineer at Criteria Corp",
     description:
-      "Production AI systems and full-stack products built with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
+      "Tarun Singh (tarun7singh) builds production AI systems (AWS Bedrock, LangChain, MCP) and full-stack products at Criteria Corp.",
     images: [
       {
         url: ogImageUrl,
@@ -79,9 +79,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@tarun7singh",
     creator: "@tarun7singh",
-    title: "Tarun Singh | Senior Software Engineer",
+    title: "Tarun Singh | Senior Software Engineer at Criteria Corp",
     description:
-      "Production AI systems and full-stack products built with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
+      "Tarun Singh (tarun7singh) builds production AI systems (AWS Bedrock, LangChain, MCP) and full-stack products at Criteria Corp.",
     images: [
       {
         url: ogImageUrl,
