@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 test("has title", async ({ page }) => {
   await page.goto("/");
 
-  // Expect a title "to contain" a substring.
   await expect(page).toHaveTitle(
     /Tarun Singh | Senior Software Engineer at Criteria Corp/
   );
@@ -100,10 +99,9 @@ test("privacy page has page-specific SEO metadata and isolated JSON-LD", async (
     "content",
     "@tarun7singh"
   );
-  await expect(page.getByRole("link", { name: /Back to Tarun Singh/ })).toHaveAttribute(
-    "href",
-    "/"
-  );
+  await expect(
+    page.locator('nav[aria-label="Breadcrumb"] a[href="/projects/flag-guard/"]')
+  ).toHaveCount(1);
 
   const jsonLd = await page
     .locator('script[type="application/ld+json"]')
@@ -111,6 +109,45 @@ test("privacy page has page-specific SEO metadata and isolated JSON-LD", async (
     .textContent();
   expect(jsonLd).toContain('"@type":"BreadcrumbList"');
   expect(jsonLd).not.toContain('"@type":"ProfilePage"');
+});
+
+test("new SEO pages render with canonical URLs and structured data", async ({
+  page,
+}) => {
+  const routes = [
+    { path: "/resume/", title: /Resume/, schema: '"@type":"BreadcrumbList"' },
+    {
+      path: "/open-source/",
+      title: /Open Source Contributions/,
+      schema: '"@type":"CollectionPage"',
+    },
+    {
+      path: "/projects/flag-guard/",
+      title: /Flag Guard/,
+      schema: '"@type":"SoftwareApplication"',
+    },
+    {
+      path: "/projects/coach-bo/",
+      title: /Coach Bo/,
+      schema: '"@type":"BreadcrumbList"',
+    },
+  ];
+
+  for (const route of routes) {
+    const res = await page.goto(route.path);
+    expect(res?.status()).toBe(200);
+    await expect(page).toHaveTitle(route.title);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://tarunsingh.dev${route.path}`
+    );
+    const jsonLd = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    expect(jsonLd).toContain(route.schema);
+  }
 });
 
 test("not-found page returns 404 with a link home", async ({ page }) => {
