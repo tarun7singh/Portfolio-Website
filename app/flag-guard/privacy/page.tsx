@@ -1,11 +1,49 @@
 import { Container } from "components/Container";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 const siteUrl = "https://tarunsingh.dev";
 const pageUrl = `${siteUrl}/flag-guard/privacy/`;
-const pageTitle = "Privacy Policy | Tarun Singh";
+const ogImageUrl = `${siteUrl}/og-image.png`;
+const pageTitle = "Privacy Policy";
+const fullTitle = "Privacy Policy | Tarun Singh";
 const pageDescription =
   "Privacy Policy for Flag Guard - VPN & IP Location Verifier browser extension developed by Tarun Singh";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: fullTitle,
+      description: pageDescription,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      dateModified: "2025-07-29",
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Tarun Singh",
+          item: `${siteUrl}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Flag Guard Privacy Policy",
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -16,26 +54,65 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     type: "article",
+    locale: "en_US",
     url: pageUrl,
-    title: pageTitle,
+    title: fullTitle,
     description: pageDescription,
     siteName: "Tarun Singh",
+    images: [
+      {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
+      },
+    ],
   },
   twitter: {
     card: "summary",
-    title: pageTitle,
+    site: "@tarun7singh",
+    creator: "@tarun7singh",
+    title: fullTitle,
     description: pageDescription,
+    images: [
+      {
+        url: ogImageUrl,
+        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
+      },
+    ],
   },
 };
 
 export default function PrivacyPage() {
   return (
     <main id="content">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Container>
         <div className="py-16 px-4 max-w-4xl mx-auto">
+          <nav aria-label="Breadcrumb" className="mb-8">
+            <Link
+              href="/"
+              className="text-sm font-medium text-blue-700 hover:underline"
+            >
+              &larr; Back to Tarun Singh
+            </Link>
+          </nav>
           <h1 className="text-4xl font-bold mb-8 text-center">
             Privacy Policy for Flag Guard - VPN & IP Location Verifier
           </h1>
@@ -263,10 +340,10 @@ export default function PrivacyPage() {
                 <p>
                   <strong>Website</strong>:{" "}
                   <a
-                    href="https://tarunsingh.dev"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    href="https://tarunsingh.dev/"
+                    className="text-blue-700 hover:underline"
                   >
-                    https://tarunsingh.dev
+                    https://tarunsingh.dev/
                   </a>
                 </p>
                 <p>

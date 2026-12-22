@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 import { ClientLayout } from "./ClientLayout";
 
 const siteUrl = "https://tarunsingh.dev";
+const canonicalUrl = `${siteUrl}/`;
+const ogImageUrl = `${siteUrl}/og-image.png`;
 
 const rubik = Rubik({
   subsets: ["latin"],
@@ -25,37 +27,51 @@ const tangerine = Tangerine({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#171a23" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+  ],
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Tarun Singh | Senior Software Engineer | AI and Full Stack",
+  title: {
+    default: "Tarun Singh | Senior Software Engineer | AI and Full Stack",
+    template: "%s | Tarun Singh",
+  },
   description:
     "Tarun Singh is a Senior Software Engineer building production AI systems and full-stack products with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
   alternates: {
-    canonical: siteUrl,
+    canonical: canonicalUrl,
   },
-  authors: [{ name: "Tarun Singh" }],
+  authors: [{ name: "Tarun Singh", url: canonicalUrl }],
+  creator: "Tarun Singh",
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     type: "website",
-    locale: "en",
-    url: siteUrl,
+    locale: "en_US",
+    url: canonicalUrl,
     siteName: "Tarun Singh",
     title: "Tarun Singh | Senior Software Engineer",
     description:
       "Production AI systems and full-stack products built with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
     images: [
       {
-        url: `${siteUrl}/og.png`,
-        width: 980,
-        height: 771,
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
         type: "image/png",
-        alt: "Tarun Singh, Senior Software Engineer",
+        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
       },
     ],
   },
@@ -66,7 +82,12 @@ export const metadata: Metadata = {
     title: "Tarun Singh | Senior Software Engineer",
     description:
       "Production AI systems and full-stack products built with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
-    images: [`${siteUrl}/og.png`],
+    images: [
+      {
+        url: ogImageUrl,
+        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
+      },
+    ],
   },
   icons: {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
@@ -88,44 +109,6 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  name: "Tarun Singh | Senior Software Engineer",
-  url: siteUrl,
-  mainEntity: {
-    "@type": "Person",
-    name: "Tarun Singh",
-    url: siteUrl,
-    image: `${siteUrl}/images/me.webp`,
-    jobTitle: "Senior Software Engineer",
-    worksFor: {
-      "@type": "Organization",
-      name: "Criteria Corp",
-      url: "https://www.criteriacorp.com",
-    },
-    description:
-      "Senior Software Engineer building production AI systems and full-stack products.",
-    sameAs: [
-      "https://github.com/tarun7singh",
-      "https://www.linkedin.com/in/tarun7singh/",
-      "https://twitter.com/tarun7singh",
-    ],
-    knowsAbout: [
-      "Artificial intelligence",
-      "Agentic AI",
-      "AWS Bedrock",
-      "LangChain",
-      "Model Context Protocol",
-      "TypeScript",
-      "React",
-      "Node.js",
-      "PHP",
-      "Laravel",
-    ],
-  },
-};
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
@@ -133,11 +116,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${rubik.variable} ${tangerine.variable}`}
     >
+      <head>
+        <link rel="me" href="https://github.com/tarun7singh" />
+        <link rel="me" href="https://www.linkedin.com/in/tarun7singh/" />
+        <link rel="me" href="https://twitter.com/tarun7singh" />
+      </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

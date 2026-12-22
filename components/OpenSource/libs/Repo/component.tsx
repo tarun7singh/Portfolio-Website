@@ -26,7 +26,7 @@ export const Repo: FC<Props> = ({
 
   return (
     <div className={clsx(className && className, "flex mt-4 mb-4")}>
-      <FaGithub className="md:w-7 md:h-7" />
+      <FaGithub className="md:w-7 md:h-7" aria-hidden="true" />
       <div className="ml-4">
         <a
           href={repositoryContributions[0].repository_url}
@@ -44,6 +44,7 @@ export const Repo: FC<Props> = ({
                 <GoGitMerge
                   className="mr-2 md:w-4 md:h-6"
                   style={{ color: "#9054F5" }}
+                  aria-hidden="true"
                 />
                 <a
                   href={contribution.url}

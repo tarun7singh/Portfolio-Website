@@ -36,6 +36,7 @@ export const OpenSource: FC = () => {
 
   return (
     <Section
+      id="open-source"
       className="mt-20 mb-16 md:mt-28"
       title={"Open Source Contributions"}
       description={

@@ -1,6 +1,5 @@
 import { Container, Section } from "components";
-import { useAnimation } from "framer-motion";
-import { FC, useEffect } from "react";
+import { FC } from "react";
 import { FaAws, FaDocker, FaPhp, FaReact } from "react-icons/fa";
 import {
   SiLangchain,
@@ -8,7 +7,6 @@ import {
   SiRedis,
   SiVite,
 } from "react-icons/si";
-import { useInView } from "react-intersection-observer";
 
 import {
   MySQLIcon,
@@ -93,20 +91,9 @@ const skills = [
   },
 ];
 export const Skills: FC = () => {
-  const controls = useAnimation();
-  const [ref, inView] = useInView();
-
-  useEffect(() => {
-    if (inView) {
-      controls.start((i) => ({
-        opacity: 1,
-        transition: { delay: (i + 2) * 0.2 },
-      }));
-    }
-  }, [controls, inView]);
-
   return (
     <Section
+      id="skills"
       className="mt-20 mb-16 md:mt-28"
       title={"Skills"}
       description={
@@ -114,12 +101,9 @@ export const Skills: FC = () => {
       }
     >
       <Container>
-        <div
-          className="max-w-md mt-8 grid grid-cols-2 sm:grid-cols-4 gap-6"
-          ref={ref}
-        >
-          {skills.map((skill, i) => (
-            <Skill {...skill} key={i} custom={i} controls={controls} />
+        <div className="max-w-md mt-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {skills.map((skill) => (
+            <Skill {...skill} key={skill.name} />
           ))}
         </div>
       </Container>

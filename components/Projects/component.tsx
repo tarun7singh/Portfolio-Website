@@ -30,13 +30,14 @@ const cardClassName =
 export const Projects: FC = () => {
   return (
     <Section
+      id="projects"
       className="md:mt-20 mt-14"
       title={"Projects"}
       description={"Selected products and experiments I have built or helped ship."}
     >
       <Container className="mt-8">
         <div className="grid gap-5 md:grid-cols-2">
-          <motion.div
+          <motion.article
             className="relative overflow-hidden rounded-xl border border-blue-900 bg-blue-900 p-6 text-white-900 md:col-span-2 md:p-8"
             whileHover={{ y: -4 }}
             transition={{ duration: 0.2 }}
@@ -84,7 +85,7 @@ export const Projects: FC = () => {
                 </a>
               </div>
             </div>
-          </motion.div>
+          </motion.article>
 
           {supportingProjects.map((project, index) => (
             <motion.a

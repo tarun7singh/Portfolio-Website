@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /api/
+Disallow: /ingest/
 
 Sitemap: https://tarunsingh.dev/sitemap.xml

@@ -43,7 +43,7 @@ test("validate all links", async ({ page }) => {
   ).toEqual(validLinks.email);
 });
 
-test("has one canonical homepage heading and no duplicate SEO tags", async ({
+test("has one canonical homepage heading, rich SEO tags, and ProfilePage JSON-LD", async ({
   page,
 }) => {
   await page.goto("/");
@@ -52,9 +52,35 @@ test("has one canonical homepage heading and no duplicate SEO tags", async ({
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute(
+    "content",
+    /max-image-preview:large/
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://tarunsingh.dev/og-image.png"
+  );
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+    "content",
+    "1200"
+  );
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+    "content",
+    "630"
+  );
+  await expect(page.locator('link[rel="me"]')).toHaveCount(3);
+
+  const jsonLd = await page
+    .locator('script[type="application/ld+json"]')
+    .first()
+    .textContent();
+  expect(jsonLd).toContain('"@type":"ProfilePage"');
+  expect(jsonLd).toContain('"@type":"Person"');
 });
 
-test("privacy page has page-specific SEO metadata", async ({ page }) => {
+test("privacy page has page-specific SEO metadata and isolated JSON-LD", async ({
+  page,
+}) => {
   await page.goto("/flag-guard/privacy/");
 
   await expect(page).toHaveTitle("Privacy Policy | Tarun Singh");
@@ -65,5 +91,33 @@ test("privacy page has page-specific SEO metadata", async ({ page }) => {
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
     "Privacy Policy | Tarun Singh"
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://tarunsingh.dev/og-image.png"
+  );
+  await expect(page.locator('meta[name="twitter:site"]')).toHaveAttribute(
+    "content",
+    "@tarun7singh"
+  );
+  await expect(page.getByRole("link", { name: /Back to Tarun Singh/ })).toHaveAttribute(
+    "href",
+    "/"
+  );
+
+  const jsonLd = await page
+    .locator('script[type="application/ld+json"]')
+    .first()
+    .textContent();
+  expect(jsonLd).toContain('"@type":"BreadcrumbList"');
+  expect(jsonLd).not.toContain('"@type":"ProfilePage"');
+});
+
+test("not-found page returns 404 with a link home", async ({ page }) => {
+  const response = await page.goto("/does-not-exist-seo-check/");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute(
+    "href",
+    "/"
   );
 });
