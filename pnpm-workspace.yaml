@@ -5,6 +5,7 @@ packages:
   # exclude packages that are inside test directories
   - '!**/test/**'
 
-onlyBuiltDependencies:
-  - core-js
-  - sharp
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  sharp: true
