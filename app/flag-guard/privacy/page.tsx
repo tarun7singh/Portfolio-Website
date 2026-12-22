@@ -1,4 +1,6 @@
 import { Container } from "components/Container";
+import { Footer } from "components/Footer";
+import { Header } from "components/Header";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -37,7 +39,13 @@ const jsonLd = {
         {
           "@type": "ListItem",
           position: 2,
-          name: "Flag Guard Privacy Policy",
+          name: "Flag Guard",
+          item: `${siteUrl}/projects/flag-guard/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Privacy Policy",
           item: pageUrl,
         },
       ],
@@ -96,23 +104,36 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main id="content">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <Container>
-        <div className="py-16 px-4 max-w-4xl mx-auto">
-          <nav aria-label="Breadcrumb" className="mb-8">
-            <Link
-              href="/"
-              className="text-sm font-medium text-blue-700 hover:underline"
+      <Header />
+      <main id="content" className="pt-20">
+        <Container>
+          <div className="py-12 px-4 max-w-4xl mx-auto">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-8 text-sm text-black-700 dark:text-white-500"
             >
-              &larr; Back to Tarun Singh
-            </Link>
-          </nav>
+              <Link href="/" className="text-blue-700 hover:underline">
+                Home
+              </Link>{" "}
+              /{" "}
+              <Link
+                href="/projects/flag-guard/"
+                className="text-blue-700 hover:underline"
+              >
+                Flag Guard
+              </Link>{" "}
+              /{" "}
+              <span className="text-black-900 dark:text-white-900">
+                Privacy Policy
+              </span>
+            </nav>
           <h1 className="text-4xl font-bold mb-8 text-center">
             Privacy Policy for Flag Guard - VPN & IP Location Verifier
           </h1>
@@ -384,5 +405,7 @@ export default function PrivacyPage() {
         </div>
       </Container>
     </main>
+    <Footer />
+    </>
   );
 }

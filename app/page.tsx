@@ -1,4 +1,14 @@
-import { HomeClient } from "./HomeClient";
+import {
+  Contact,
+  Experience,
+  Footer,
+  Header,
+  Hero,
+  OpenSource,
+  Projects,
+  Skills,
+} from "components";
+import { getOpenSourceContributions } from "lib/oss";
 
 const siteUrl = "https://tarunsingh.dev/";
 
@@ -72,7 +82,9 @@ const jsonLd = {
   ],
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const contributions = await getOpenSourceContributions();
+
   return (
     <>
       <script
@@ -81,7 +93,16 @@ export default function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <HomeClient />
+      <Header />
+      <main id="content">
+        <Hero />
+        <Skills />
+        <OpenSource contributions={contributions} />
+        <Experience />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
     </>
   );
 }
