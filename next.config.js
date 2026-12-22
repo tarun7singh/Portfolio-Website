@@ -17,6 +17,14 @@ module.exports = {
   },
   // This is required to support PostHog trailing slash API requests
   trailingSlash: true,
+  async redirects() {
+    return [
+      { source: "/writing", destination: "/blog/", permanent: true },
+      { source: "/writing/:slug*", destination: "/blog/:slug*/", permanent: true },
+      { source: "/notes", destination: "/blog/", permanent: true },
+      { source: "/notes/:slug*", destination: "/blog/:slug*/", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

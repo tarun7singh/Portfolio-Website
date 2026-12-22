@@ -293,8 +293,8 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
-                  <strong>webRequest</strong>: To detect when IP location checks
-                  are needed
+                  <strong>activeTab</strong>: To support user-initiated checks
+                  from the extension action icon
                 </li>
                 <li>
                   <strong>alarms</strong>: To schedule periodic location updates

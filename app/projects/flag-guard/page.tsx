@@ -182,7 +182,7 @@ export default function FlagGuardPage() {
               Flag Guard queries public IP geolocation providers (
               <strong>ipapi.co</strong> and <strong>ipinfo.io</strong> as a
               backup) solely to determine the country flag to display. It uses
-              only <code>webRequest</code>, <code>alarms</code>, and host
+              only <code>activeTab</code>, <code>alarms</code>, and host
               permissions for those lookup endpoints—with zero tracking, zero
               accounts, and zero remote storage. Read the full{" "}
               <Link href="/flag-guard/privacy/" className="text-blue-700 hover:underline">
