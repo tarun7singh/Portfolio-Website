@@ -12,10 +12,10 @@ import Link from "next/link";
 const siteUrl = "https://tarunsingh.dev";
 const pageUrl = `${siteUrl}/blog/`;
 const ogImageUrl = `${siteUrl}/og-image.png`;
-const pageTitle = "Blog — Engineering Notes & Write-Ups";
+const pageTitle = "Blog: Engineering Notes & Write-Ups";
 const fullTitle = `${pageTitle} | Tarun Singh`;
 const pageDescription =
-  "Short, practical engineering write-ups by Tarun Singh (tarun7singh) on production AI systems, Next.js performance, browser extensions, and open source tools.";
+  "Short engineering write-ups by Tarun Singh (tarun7singh) on production AI systems, Next.js performance, browser extensions, and open source tools.";
 
 const jsonLd = {
   "@context": "https://schema.org",

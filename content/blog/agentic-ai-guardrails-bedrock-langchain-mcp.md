@@ -2,6 +2,7 @@
 title: "Identity & Hallucination Safeguards for Production Agentic AI (Bedrock, LangChain & MCP)"
 description: "Design notes on keeping multi-turn AI assistants safe in production with AWS Bedrock, LangChain, and Model Context Protocol (MCP): server-side identity, narrow tools, and clear refusal paths."
 date: "2026-12-22"
+image: "/images/blog/og/agentic-ai-guardrails-bedrock-langchain-mcp.png"
 tags: ["ai", "agentic-ai", "aws-bedrock", "langchain", "mcp"]
 draft: false
 ---

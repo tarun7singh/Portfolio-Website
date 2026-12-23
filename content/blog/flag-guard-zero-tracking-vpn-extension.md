@@ -1,7 +1,9 @@
 ---
 title: "Building a Zero-Tracking VPN Country Flag Extension (Manifest V3)"
 description: "How Flag Guard renders toolbar country flags with OffscreenCanvas, rotates between ipapi.co and ipinfo.io on HTTP 429, and keeps permissions down to activeTab and alarms."
-date: "2026-12-22"
+date: "2025-08-03"
+updated: "2026-12-22"
+image: "/images/blog/og/flag-guard-zero-tracking-vpn-extension.png"
 tags: ["browser-extension", "manifest-v3", "privacy", "javascript"]
 draft: false
 ---

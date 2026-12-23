@@ -5,6 +5,7 @@ import {
   formatPostDate,
   getAllPosts,
   getPostBySlug,
+  getRelatedPosts,
   getTagToneClass,
   renderMarkdownWithToc,
 } from "lib/blog";
@@ -31,6 +32,9 @@ export async function generateMetadata({
   }
   const pageUrl = `${siteUrl}/blog/${post.slug}/`;
   const fullTitle = `${post.title} | Tarun Singh`;
+  const postImage = post.image
+    ? `${siteUrl}${post.image}`
+    : ogImageUrl;
 
   return {
     title: post.title,
@@ -61,7 +65,7 @@ export async function generateMetadata({
       tags: post.tags,
       images: [
         {
-          url: ogImageUrl,
+          url: postImage,
           width: 1200,
           height: 630,
           type: "image/png",
@@ -75,7 +79,7 @@ export async function generateMetadata({
       creator: "@tarun7singh",
       title: fullTitle,
       description: post.description,
-      images: [{ url: ogImageUrl, alt: post.title }],
+      images: [{ url: postImage, alt: post.title }],
     },
   };
 }
@@ -93,8 +97,19 @@ export default async function BlogPostPage({
   const post = posts[idx];
   const prev = idx > 0 ? posts[idx - 1] : null;
   const next = idx < posts.length - 1 ? posts[idx + 1] : null;
+  const adjacentSlugs = new Set(
+    [prev?.slug, next?.slug].filter((s): s is string => Boolean(s))
+  );
+  const related = getRelatedPosts(
+    post,
+    posts.filter((p) => !adjacentSlugs.has(p.slug)),
+    2
+  );
   const { html, toc } = renderMarkdownWithToc(post.content);
   const pageUrl = `${siteUrl}/blog/${post.slug}/`;
+  const postImage = post.image
+    ? `${siteUrl}${post.image}`
+    : ogImageUrl;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -108,7 +123,7 @@ export default async function BlogPostPage({
         datePublished: post.date || undefined,
         dateModified: post.updated || post.date || undefined,
         inLanguage: "en-US",
-        image: ogImageUrl,
+        image: postImage,
         keywords: post.tags.join(", "),
         wordCount: post.words,
         author: { "@id": `${siteUrl}/#person` },
@@ -159,6 +174,12 @@ export default async function BlogPostPage({
                   <span>{post.readMin} min read</span>
                   <span>·</span>
                   <span>{post.words} words</span>
+                  {post.updated && post.updated !== post.date ? (
+                    <>
+                      <span>·</span>
+                      <span>Updated {formatPostDate(post.updated)}</span>
+                    </>
+                  ) : null}
                 </div>
                 <div className="mt-3.5 flex flex-wrap gap-2">
                   {post.tags.map((tag) => (
@@ -212,6 +233,36 @@ export default async function BlogPostPage({
                   <span />
                 )}
               </nav>
+
+              {related.length > 0 ? (
+                <section
+                  aria-labelledby="related-posts"
+                  className="mt-10 pt-6 border-t border-dashed border-white-700/50 dark:border-white-300"
+                >
+                  <h2
+                    id="related-posts"
+                    className="text-sm font-semibold uppercase tracking-[0.12em] text-black-700 dark:text-white-500 mb-4"
+                  >
+                    More posts
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {related.map((item) => (
+                      <Link
+                        key={item.slug}
+                        href={`/blog/${item.slug}/`}
+                        className="group block rounded-lg border border-white-700/40 dark:border-white-300 p-4 hover:border-blue-700 transition-colors"
+                      >
+                        <span className="block font-mono text-[11px] text-black-700 dark:text-white-500 mb-1">
+                          {formatPostDate(item.date)} · {item.readMin} min read
+                        </span>
+                        <span className="block text-sm font-semibold text-black-900 dark:text-white-900 group-hover:text-blue-700 transition-colors leading-snug">
+                          {item.title}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </article>
 
             {toc.length > 0 ? (

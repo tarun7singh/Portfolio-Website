@@ -56,6 +56,10 @@ test("every blog post renders cleanly with SEO tags, valid TOC, and no entity do
       "content",
       "article"
     );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      `https://tarunsingh.dev/images/blog/og/${slug}.png`
+    );
 
     const jsonLd = await page
       .locator('script[type="application/ld+json"]')
@@ -90,6 +94,12 @@ test("every blog post renders cleanly with SEO tags, valid TOC, and no entity do
         )
         .toBeGreaterThan(0);
     }
+
+    // Related posts section renders non-duplicate recommendations
+    const relatedCount = await page
+      .locator('section[aria-labelledby="related-posts"] a')
+      .count();
+    expect(relatedCount).toBeGreaterThan(0);
 
     // Back link works
     await expect(page.getByRole("link", { name: /All posts/i })).toHaveAttribute(
@@ -144,9 +154,35 @@ test("wildcard redirects, sitemap, and RSS feed contain all posts", async ({
   }
 
   const rss = await (await request.get("/rss.xml")).text();
+  expect(rss).toContain("<lastBuildDate>");
+  expect(rss).toContain("<content:encoded>");
+  expect(rss).toContain("https://tarunsingh.dev/images/blog/");
   for (const slug of POST_SLUGS) {
     expect(rss).toContain(`https://tarunsingh.dev/blog/${slug}/`);
+    const ogRes = await request.get(`/images/blog/og/${slug}.png`);
+    expect(ogRes.status(), `OG image for ${slug}`).toBe(200);
   }
+});
+
+test("project and open source pages cross-link to matching blog posts", async ({
+  page,
+}) => {
+  await page.goto("/projects/coach-bo/");
+  await expect(
+    page.locator('a[href="/blog/agentic-ai-guardrails-bedrock-langchain-mcp/"]')
+  ).toBeVisible();
+
+  await page.goto("/projects/flag-guard/");
+  await expect(
+    page.locator('a[href="/blog/flag-guard-zero-tracking-vpn-extension/"]')
+  ).toBeVisible();
+
+  await page.goto("/open-source/");
+  await expect(
+    page.locator(
+      'a[href="/blog/home-assistant-shinemonitor-solar-integration/"]'
+    )
+  ).toBeVisible();
 });
 
 test("blog has no horizontal overflow on mobile viewport", async ({ page }) => {

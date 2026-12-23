@@ -14,6 +14,7 @@ export type BlogPost = {
   updated?: string;
   tags: string[];
   draft: boolean;
+  image?: string;
   readMin: number;
   words: number;
   content: string;
@@ -160,6 +161,7 @@ export function getAllPosts(): BlogPost[] {
       updated: data.updated ? String(data.updated) : undefined,
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       draft: Boolean(data.draft),
+      image: data.image ? String(data.image) : undefined,
       readMin,
       words,
       content,
@@ -173,6 +175,29 @@ export function getAllPosts(): BlogPost[] {
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
   return getAllPosts().find((post) => post.slug === slug);
+}
+
+export function getRelatedPosts(
+  current: BlogPost,
+  allPosts: BlogPost[],
+  limit = 2
+): BlogPost[] {
+  const tags = new Set(current.tags);
+  return allPosts
+    .filter((p) => p.slug !== current.slug)
+    .map((post) => {
+      const overlap = post.tags.reduce(
+        (sum, t) => sum + (tags.has(t) ? 1 : 0),
+        0
+      );
+      return { post, overlap };
+    })
+    .sort((a, b) => {
+      if (b.overlap !== a.overlap) return b.overlap - a.overlap;
+      return b.post.date.localeCompare(a.post.date);
+    })
+    .slice(0, limit)
+    .map((item) => item.post);
 }
 
 export function renderMarkdownWithToc(mdContent: string): {
