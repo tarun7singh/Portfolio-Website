@@ -1,5 +1,4 @@
 import { ReadingTools } from "components/Blog/ReadingTools";
-import { Container } from "components/Container";
 import { Footer } from "components/Footer";
 import { Header } from "components/Header";
 import {
@@ -140,7 +139,7 @@ export default async function BlogPostPage({
       />
       <Header />
       <main id="content" className="pt-28 md:pt-32 pb-8">
-        <Container className="max-w-5xl">
+        <div className="px-6 sm:px-8 mx-auto max-w-5xl">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_230px] gap-12 items-start">
             <article className="max-w-[68ch] min-w-0">
               <Link
@@ -247,7 +246,7 @@ export default async function BlogPostPage({
               </aside>
             ) : null}
           </div>
-        </Container>
+        </div>
       </main>
       <Footer />
     </div>

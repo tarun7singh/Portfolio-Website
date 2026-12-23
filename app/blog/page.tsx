@@ -1,5 +1,4 @@
 import { BlogIndexClient } from "components/Blog/BlogIndexClient";
-import { Container } from "components/Container";
 import { Footer } from "components/Footer";
 import { Header } from "components/Header";
 import {
@@ -108,7 +107,7 @@ export default function BlogPage() {
       />
       <Header />
       <main id="content" className="pt-28 md:pt-32 pb-8">
-        <Container className="max-w-3xl">
+        <div className="px-6 sm:px-8 mx-auto max-w-3xl">
           <nav
             aria-label="Breadcrumb"
             className="mb-6 text-sm text-black-700 dark:text-white-500"
@@ -132,7 +131,7 @@ export default function BlogPage() {
           </section>
 
           <BlogIndexClient posts={summaries} allTags={allTags} />
-        </Container>
+        </div>
       </main>
       <Footer />
     </div>
