@@ -44,18 +44,21 @@ export const Hero: FC = () => {
           href="https://www.linkedin.com/in/tarun7singh/"
           className="mr-4"
           ariaLabel="LinkedIn Profile"
+          rel="me noopener noreferrer"
         />
         <MediaIcon
           icon={<FaGithub className="w-6 h-6 md:w-7 md:h-7" />}
           href="https://github.com/tarun7singh"
           className="mr-4"
           ariaLabel="Github profile"
+          rel="me noopener noreferrer"
         />
         <MediaIcon
           icon={<FaTwitter className="w-6 h-6 md:w-7 md:h-7" />}
           href="https://twitter.com/tarun7singh"
           className="mr-4"
           ariaLabel="Twitter profile"
+          rel="me noopener noreferrer"
         />
         <MediaIcon
           icon={<FaFilePdf className="w-6 h-6 md:w-7 md:h-7" />}

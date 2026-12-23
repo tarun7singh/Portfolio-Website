@@ -20,11 +20,11 @@ module.exports = {
   async headers() {
     return [
       {
-        source: "/:all*(svg|png|css|mp3)",
+        source: "/:all*(svg|png|webp|css|mp3|pdf)",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=9999999999, must-revalidate",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
