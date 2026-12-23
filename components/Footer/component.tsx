@@ -3,11 +3,13 @@ import Link from "next/link";
 import { FC } from "react";
 
 const footerLinks = [
+  { href: "/blog/", label: "Blog" },
   { href: "/resume/", label: "Resume" },
   { href: "/open-source/", label: "Open Source" },
   { href: "/projects/coach-bo/", label: "Coach Bo" },
   { href: "/projects/flag-guard/", label: "Flag Guard" },
   { href: "/flag-guard/privacy/", label: "Privacy" },
+  { href: "/rss.xml", label: "RSS" },
 ];
 
 export const Footer: FC = () => {
