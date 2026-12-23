@@ -146,6 +146,12 @@ export default function FlagGuardPage() {
               View source on GitHub
             </a>
             <Link
+              href="/blog/flag-guard-zero-tracking-vpn-extension/"
+              className="rounded-md border border-gray-700 dark:border-white-300 px-5 py-2.5 text-sm font-medium text-black-900 dark:text-white-900 hover:border-blue-700 transition-colors"
+            >
+              Read build notes
+            </Link>
+            <Link
               href="/flag-guard/privacy/"
               className="rounded-md border border-gray-700 dark:border-white-300 px-5 py-2.5 text-sm font-medium text-black-900 dark:text-white-900 hover:border-blue-700 transition-colors"
             >
@@ -182,7 +188,7 @@ export default function FlagGuardPage() {
               Flag Guard queries public IP geolocation providers (
               <strong>ipapi.co</strong> and <strong>ipinfo.io</strong> as a
               backup) solely to determine the country flag to display. It uses
-              only <code>webRequest</code>, <code>alarms</code>, and host
+              only <code>activeTab</code>, <code>alarms</code>, and host
               permissions for those lookup endpoints—with zero tracking, zero
               accounts, and zero remote storage. Read the full{" "}
               <Link href="/flag-guard/privacy/" className="text-blue-700 hover:underline">

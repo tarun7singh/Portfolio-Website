@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Container } from "components";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { FC, useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +18,7 @@ const navLinks = [
   { href: "/#skills", label: "Skills" },
   { href: "/#experience", label: "Experience" },
   { href: "/#projects", label: "Projects" },
+  { href: "/blog/", label: "Blog" },
   { href: "/open-source/", label: "Open Source" },
   { href: "/resume/", label: "Resume" },
   { href: "/#contact", label: "Contact" },
@@ -53,19 +53,19 @@ export const Header: FC = () => {
         visible ? "top-0" : "-top-28"
       )}
     >
-      <Container className="flex items-center justify-between w-auto py-2 md:py-4 text-black-900 dark:text-white-900">
-        <Link href="/">
+      <div className="px-6 sm:px-8 mx-auto max-w-5xl flex items-center justify-between gap-4 py-2 md:py-4 text-black-900 dark:text-white-900">
+        <Link href="/" className="shrink-0">
           <span
             style={{ fontFamily: "var(--font-tangerine), tangerine, cursive" }}
-            className="font-tangerine text-4xl font-bold md:mt-8 md:mb-8 md:text-5xl text-black-900 dark:text-white-900"
+            className="font-tangerine whitespace-nowrap text-4xl font-bold md:text-5xl text-black-900 dark:text-white-900"
           >
             Tarun Singh
           </span>
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 lg:gap-6">
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-5 text-sm font-medium text-black-700 dark:text-white-700"
+            className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium text-black-700 dark:text-white-700"
           >
             {navLinks.map((link) => (
               <Link
@@ -96,7 +96,7 @@ export const Header: FC = () => {
             </div>
           </div>
         </div>
-      </Container>
+      </div>
     </header>
   );
 };

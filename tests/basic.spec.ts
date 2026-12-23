@@ -150,6 +150,52 @@ test("new SEO pages render with canonical URLs and structured data", async ({
   }
 });
 
+test("blog index, post pages, redirects, sitemap, and RSS feed work", async ({
+  page,
+  request,
+}) => {
+  const indexRes = await page.goto("/blog/");
+  expect(indexRes?.status()).toBe(200);
+  await expect(page).toHaveTitle(/Blog/);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://tarunsingh.dev/blog/"
+  );
+
+  const postPath = "/blog/cutting-nextjs-tbt-by-54-percent/";
+  const postRes = await page.goto(postPath);
+  expect(postRes?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `https://tarunsingh.dev${postPath}`
+  );
+  const postJsonLd = await page
+    .locator('script[type="application/ld+json"]')
+    .first()
+    .textContent();
+  expect(postJsonLd).toContain('"@type":"BlogPosting"');
+
+  const writingRedir = await request.get("/writing/", { maxRedirects: 0 });
+  expect(writingRedir.status()).toBe(308);
+  expect(writingRedir.headers()["location"]).toContain("/blog/");
+
+  const notesRedir = await request.get("/notes/", { maxRedirects: 0 });
+  expect(notesRedir.status()).toBe(308);
+  expect(notesRedir.headers()["location"]).toContain("/blog/");
+
+  const sitemapRes = await request.get("/sitemap.xml");
+  expect(sitemapRes.status()).toBe(200);
+  const sitemapText = await sitemapRes.text();
+  expect(sitemapText).toContain("https://tarunsingh.dev/blog/");
+  expect(sitemapText).toContain(`https://tarunsingh.dev${postPath}`);
+
+  const rssRes = await request.get("/rss.xml");
+  expect(rssRes.status()).toBe(200);
+  expect(await rssRes.text()).toContain("<rss");
+});
+
 test("not-found page returns 404 with a link home", async ({ page }) => {
   const response = await page.goto("/does-not-exist-seo-check/");
   expect(response?.status()).toBe(404);

@@ -118,6 +118,16 @@ export default async function OpenSourcePage() {
               ? `${totalPrs} merged pull requests across ${repoNames.length} repositories, automatically synced from GitHub.`
               : "Merged pull requests by Tarun Singh across open source repositories."}
           </p>
+          <p className="mt-2 text-sm text-black-700 dark:text-white-500">
+            Also see the write-up on{" "}
+            <Link
+              href="/blog/home-assistant-shinemonitor-solar-integration/"
+              className="text-blue-700 hover:underline"
+            >
+              ha-shinemonitor (Home Assistant solar integration)
+            </Link>
+            .
+          </p>
 
           <div className="mt-10 space-y-8">
             {repoNames.map((repoName) => {
