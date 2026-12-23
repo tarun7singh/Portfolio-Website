@@ -1,47 +1,47 @@
 ---
-title: "Cutting Next.js Portfolio TBT by 54% (Cloudflare, PostHog & Server Components)"
-description: "How a real SEO and performance audit cut Total Blocking Time from 1,500 ms to 690 ms, total payload from 547 KiB to 414 KiB, and Speed Index by 33% on tarunsingh.dev."
+title: "Cutting Next.js Portfolio TBT from 1,500 ms to 690 ms"
+description: "What I changed on tarunsingh.dev after a Lighthouse and Cloudflare RUM audit: turning off Rocket Loader, disabling unused PostHog scripts, and moving the homepage back to Server Components."
 date: "2026-12-22"
 tags: ["nextjs", "performance", "seo", "cloudflare", "posthog"]
 draft: false
 ---
 
-A Next.js portfolio with a few sections and one avatar shouldn't spend 1.5 seconds blocking the main thread on mobile. When I audited [`tarunsingh.dev`](https://tarunsingh.dev/), Lighthouse gave me **100/100 SEO**, **100/100 Accessibility**, and **100/100 Best Practices**—but only **73/100 Performance**, with **1,500 ms Total Blocking Time (TBT)** and **547 KiB** transferred.
+My portfolio is a small static site with a few sections and one photo. When I ran Lighthouse mobile against [`tarunsingh.dev`](https://tarunsingh.dev/), SEO, Accessibility, and Best Practices were all at 100, while Performance sat at 73. Total Blocking Time (TBT) was 1,500 ms and the page transferred 547 KiB.
 
-Worse, Cloudflare Web Analytics real-user monitoring (RUM) showed mobile visitors were seeing a **4.0 s FCP** and **2.7 s LCP** at P75.
+Cloudflare Web Analytics real-user data looked worse. At P75, visitors on mobile waited 4.0 seconds for FCP and 2.7 seconds for LCP.
 
-Here is every change that moved the needle—and the exact numbers before and after.
+I fixed it in three passes.
 
-## Before vs. After (Warm Mobile Lighthouse)
+## Before and after (warm mobile Lighthouse)
 
-| Metric | Before | After | Delta |
+| Metric | Before | After | Change |
 | :--- | :--- | :--- | :--- |
-| **Performance** | 73 | **82** | **+9** |
-| **Accessibility** | 100 | **100** | — |
-| **Best Practices** | 100 | **100** | — |
-| **SEO** | 100 | **100** | — |
-| **Speed Index** | 3.3 s | **2.2 s** | **-33%** |
-| **Total Blocking Time** | 1,500 ms | **690 ms** | **-54%** |
-| **Time to Interactive** | 6.0 s | **4.3 s** | **-1.7 s** |
-| **Total Transfer Size** | 547 KiB | **414 KiB** | **-24%** |
-| **CLS** | 0 | **0** | — |
+| Performance | 73 | 82 | +9 |
+| Accessibility | 100 | 100 | 0 |
+| Best Practices | 100 | 100 | 0 |
+| SEO | 100 | 100 | 0 |
+| Speed Index | 3.3 s | 2.2 s | -33% |
+| Total Blocking Time | 1,500 ms | 690 ms | -54% |
+| Time to Interactive | 6.0 s | 4.3 s | -1.7 s |
+| Total transfer size | 547 KiB | 414 KiB | -24% |
+| CLS | 0 | 0 | 0 |
 
-## 1. Stop Cloudflare Rocket Loader from Rewriting Next.js Scripts
+## 1. Turn off Cloudflare Rocket Loader
 
-Inspecting the live HTML showed every Next.js `<script>` tag had been rewritten by Cloudflare Rocket Loader to `type="<hash>-text/javascript"`. Rocket Loader intercepts script execution order, which conflicts with modern bundler hydration and adds avoidable main-thread work.
+In the live HTML, Cloudflare Rocket Loader had rewritten every Next.js script tag to `type="<hash>-text/javascript"`. That gets in the way of Next.js hydration and adds extra main-thread work.
 
-Turning **Rocket Loader → Off** under **Speed → Optimization** (followed by a cache purge) immediately removed those script rewrites.
+I turned Rocket Loader off under Speed > Optimization in Cloudflare and ran a full cache purge.
 
-## 2. Disable Unused PostHog Modules in *Both* Places
+## 2. Disable unused PostHog scripts in code
 
-Lighthouse's bootup and unused-JS audits showed PostHog was loading two modules I didn't use on a static portfolio:
+Lighthouse showed two PostHog bundles downloading on page load that I never use on this site:
 
-- `posthog-recorder.js` (~240 ms bootup, ~28 KiB unused JS)
-- `surveys.js` (~28 KiB unused JS)
+- `posthog-recorder.js` (about 240 ms bootup time, 28 KiB unused)
+- `surveys.js` (about 28 KiB unused)
 
-Turning off **Session Replay** in the PostHog dashboard immediately stopped `posthog-recorder.js` from loading. Interestingly, `surveys.js` **kept loading** even though Surveys was already disabled in the dashboard.
+Toggling Session Replay off in the PostHog dashboard stopped `posthog-recorder.js` right away. `surveys.js` kept loading even though Surveys was already turned off in project settings.
 
-The fix was disabling both explicitly in `posthog.init()`:
+Adding both flags in `posthog.init()` stopped both requests:
 
 ```ts
 posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY || "", {
@@ -53,26 +53,20 @@ posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY || "", {
 });
 ```
 
-After deploying that change, both scripts disappeared completely—dropping total weight from **482 KiB → 451 KiB**.
+Total payload dropped from 482 KiB to 451 KiB after that deploy.
 
-## 3. Remove `framer-motion` from the Homepage via Server Components
+## 3. Move the homepage back to Server Components
 
-Because `app/page.tsx` was marked `"use client"`, every section—Hero, Skills, Open Source, Experience, Projects, and Contact—hydrated on the client and pulled `framer-motion` into the initial bundle.
+`app/page.tsx` had `"use client"` at the top, so every section hydrated on the client and pulled `framer-motion` into the main bundle.
 
-Moving the homepage back to **Server Components** let me:
+Switching those sections to Server Components let me drop `framer-motion` from the homepage and use plain CSS transitions for hover states (`transition-transform duration-200 hover:-translate-y-1`). I also moved the open source pull request fetch to the server with `next: { revalidate: 86400 }`, which removed the client loading skeleton and put the links directly in the HTML.
 
-- Replace `framer-motion` hover/entrance animations with lightweight CSS transitions (`transition-transform duration-200 hover:-translate-y-1`).
-- Server-render my open source pull requests via `next: { revalidate: 86400 }` instead of showing a client loading skeleton.
-- Eliminate the **24 elements** that previously shipped in SSR HTML with `style="opacity:0"`.
+Before that change, 24 elements on `/` shipped in SSR HTML with `style="opacity:0"` waiting for scroll observers. After removing those animations, the count went to 0. Transfer size fell to 414 KiB, Speed Index dropped to 2.2 s, and TBT fell from 1,260 ms to 690 ms.
 
-That single refactor dropped total transfer size to **414 KiB**, cut **Speed Index from 3.3 s to 2.2 s**, and brought **TBT from 1,260 ms down to 690 ms**.
+## Other bugs I found along the way
 
-## 4. Bonus Fixes Found During the Same Audit
+- `next.config.js` set `Cache-Control: public, max-age=9999999999, must-revalidate` on static assets. Cloudflare clamped that to `2147483647` seconds (about 68 years), which pinned an old `og.png` at the edge. I lowered it to `public, max-age=86400, stale-while-revalidate=604800` and switched the OpenGraph card to `/og-image.png` (1200x630, 82 KB).
+- `public/images/me.webp`, referenced directly by `Person.image` in JSON-LD, was 735 KB at 1199x1199. Resizing it to 640x640 at quality 84 brought it down to 32 KB.
+- Removing `opacity:0` from the featured project card exposed a contrast bug on `bg-blue-900` (`#3c6cff`). Changing the background to `#2347c9` with `#ffffff` and `#e5e7eb` text raised contrast to 7.46:1 and 6.02:1 and put Accessibility back at 100.
 
-- **68-year `Cache-Control` bug:** `next.config.js` had `max-age=9999999999`, which overflowed/clamped to `2147483647` (~68 years) at the edge—locking an outdated `/og.png` in Cloudflare cache. Changed it to `public, max-age=86400, stale-while-revalidate=604800` and renamed the card to `/og-image.png` (`1200×630`, 82 KB).
-- **Avatar compression:** `public/images/me.webp` (referenced directly by `Person.image` in JSON-LD) dropped from **735 KB → 32 KB (-96%)** after resizing to `640×640`.
-- **Contrast bug hidden by `opacity:0`:** Once the Featured Project card stopped SSR-rendering at `opacity:0`, Lighthouse immediately flagged low contrast on `bg-blue-900` (`#3c6cff`). Darkening it to `#2347c9` with `#ffffff` / `#e5e7eb` text (7.46:1 / 6.02:1) restored Accessibility to **100/100**.
-
-## Key Takeaway
-
-A "100/100 SEO" Lighthouse badge can hide serious real-world problems—stale OG cards, 68-year cache headers, hidden SSR content, and heavy third-party analytics bundles. Measure both the HTML that crawlers actually receive and the JS that mobile browsers actually execute.
+Lighthouse still gives 100/100 SEO to pages with stale social cards, broken cache lifetimes, and hidden SSR content. Checking the raw HTML response and Cloudflare's RUM numbers caught all of those.

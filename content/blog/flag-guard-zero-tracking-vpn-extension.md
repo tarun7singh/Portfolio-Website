@@ -1,18 +1,18 @@
 ---
 title: "Building a Zero-Tracking VPN Country Flag Extension (Manifest V3)"
-description: "Inside Flag Guard: rendering crisp toolbar country flags with OffscreenCanvas, failing over on HTTP 429, and keeping permissions minimal on Chrome and Firefox."
+description: "How Flag Guard renders toolbar country flags with OffscreenCanvas, rotates between ipapi.co and ipinfo.io on HTTP 429, and keeps permissions down to activeTab and alarms."
 date: "2026-12-22"
 tags: ["browser-extension", "manifest-v3", "privacy", "javascript"]
 draft: false
 ---
 
-When you use a VPN for remote work, travel, or privacy, it's surprisingly easy to forget whether it's still connected—or which country it's actually routing through. I built [**Flag Guard — VPN & IP Location Verifier**](/projects/flag-guard/) to answer that question with a single glance at the browser toolbar.
+When I leave a VPN on, I sometimes forget whether it is still connected or which country it is exiting through. I built [Flag Guard](/projects/flag-guard/) so the browser toolbar shows the country flag for my current public IP without opening a popup or a "what is my IP" site.
 
-Here are the practical Manifest V3 decisions behind it.
+It is a small Manifest V3 extension (version 1.0.4) with no framework and no backend.
 
-## 1. Keep Permissions Strictly Minimal
+## Minimal permissions
 
-A VPN checker shouldn't ask for broad access to your browsing history. In `src/manifest.json`, Flag Guard declares only what it needs:
+A toolbar IP check does not need access to browsing history or page contents. `src/manifest.json` requests only `activeTab`, `alarms`, and host permissions for the two lookup APIs:
 
 ```json
 {
@@ -25,13 +25,11 @@ A VPN checker shouldn't ask for broad access to your browsing history. In `src/m
 }
 ```
 
-- `alarms` schedules the periodic 60-second IP location check inside the service worker lifecycle (no fragile `setInterval` timers).
-- `host_permissions` limits outbound requests strictly to the two geolocation lookup services.
-- No analytics, no user accounts, and no backend server logging your IP.
+`alarms` schedules the background check every 60 seconds inside the service worker lifecycle. There are no accounts, no analytics, and no remote storage.
 
-## 2. Dynamic Toolbar Icons with `OffscreenCanvas`
+## Drawing the toolbar icon with OffscreenCanvas
 
-Manifest V3 background contexts don't have access to the DOM, so you can't create a `<canvas>` element to draw a flag badge dynamically. Instead, `OffscreenCanvas` works cleanly in both service workers and background scripts:
+Manifest V3 background workers do not have a DOM, so you cannot create a regular `<canvas>` element. `OffscreenCanvas` works there instead. Before the first lookup finishes, the extension draws a globe icon and replaces it with the country flag once a response comes back:
 
 ```js
 function createGlobeIcon() {
@@ -52,11 +50,9 @@ function createGlobeIcon() {
 }
 ```
 
-On startup—before the first lookup completes—the toolbar shows a globe icon, then swaps to the detected country flag as soon as a lookup succeeds.
+## Rotating providers on HTTP 429
 
-## 3. Graceful HTTP 429 Failover
-
-Free IP geolocation APIs rate-limit aggressively, especially if many users share a VPN exit IP. Rather than breaking when one endpoint returns `429 Too Many Requests`, Flag Guard normalizes responses behind a tiny provider array and rotates to the fallback on `429`:
+Free IP geolocation endpoints rate-limit shared VPN exit IPs often. To keep working when one hits `429`, Flag Guard normalizes responses behind a two-provider array and advances `currentApiIndex` to the next entry:
 
 ```js
 const apis = [
@@ -83,14 +79,14 @@ const apis = [
 ];
 ```
 
-If `ipapi.co` rate-limits, `currentApiIndex` advances modulo `apis.length` and immediately retries against `ipinfo.io`.
+One minor quirk: `ipinfo.io/json` returns only the country code, not the full country name, so the parser maps both fields to `data.country`.
 
-## 4. Chrome & Firefox from One Codebase
+## Shipping to Chrome and Firefox from one folder
 
-Keeping the extension free of heavy frameworks makes cross-browser packaging simple. Adding `browser_specific_settings.gecko.id` in `manifest.json` lets the same `src/` folder ship to both the Chrome Web Store and Mozilla Add-ons.
+Adding `browser_specific_settings.gecko.id` in `manifest.json` lets the same `src/` directory run on both Chrome and Firefox without a build step.
 
-## Links
+More details:
 
-- Project overview: [Flag Guard](/projects/flag-guard/)
+- Project page: [Flag Guard](/projects/flag-guard/)
 - Privacy policy: [Flag Guard Privacy Policy](/flag-guard/privacy/)
-- Source code: [`tarun7singh/Country-Flag`](https://github.com/tarun7singh/Country-Flag)
+- Source: [tarun7singh/Country-Flag](https://github.com/tarun7singh/Country-Flag)

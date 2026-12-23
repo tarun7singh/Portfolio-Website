@@ -1,59 +1,43 @@
 ---
 title: "Identity & Hallucination Safeguards for Production Agentic AI (Bedrock, LangChain & MCP)"
-description: "Practical architectural guardrails for multi-turn agentic AI systems using AWS Bedrock, LangChain, and Model Context Protocol (MCP)—focused on identity boundaries, tool contracts, and grounding."
+description: "Design notes on keeping multi-turn AI assistants safe in production with AWS Bedrock, LangChain, and Model Context Protocol (MCP): server-side identity, narrow tools, and clear refusal paths."
 date: "2026-12-22"
 tags: ["ai", "agentic-ai", "aws-bedrock", "langchain", "mcp"]
 draft: false
 ---
 
-Demos of multi-turn AI agents are easy to build. Shipping one to real users—where a hallucinated claim, a leaked cross-tenant record, or a rogue tool call actually matters—requires treating guardrails as **architecture**, not just an extra line in the system prompt.
+Prompt instructions help guide a multi-turn AI assistant, but they do not enforce security or factual boundaries on their own. When I work on agentic systems with AWS Bedrock, LangChain, and Model Context Protocol (MCP), I push those checks into application code instead.
 
-Here are the general patterns I rely on when designing production agentic systems with **AWS Bedrock**, **LangChain**, and **Model Context Protocol (MCP)**.
+## Bind identity outside the model
 
-## 1. Never Let the Model Choose Its Own Identity
+Do not let the LLM supply `userId`, `tenantId`, or `role` as tool arguments. A model can misread a prompt or get steered into passing the wrong identifier.
 
-The single most dangerous mistake in agentic apps is trusting the LLM to pass `userId`, `tenantId`, or `role` as tool arguments. Prompts can be steered, misinterpreted, or bypassed.
+The tool host should attach caller identity from the verified session:
 
-Instead, inject identity and authorization scope **server-side** outside the model's control:
+- The model calls a scoped action such as `get_recent_goals({ limit: 5 })`.
+- The MCP server reads `tenantId` and `userId` from the request context before querying data.
+- Database queries still filter by those values at the data layer.
 
-- The model requests a logical action (e.g., `get_recent_goals({ limit: 5 })`).
-- The MCP tool host binds the authenticated caller's `tenantId` and `userId` from the verified session context before executing the query.
-- Enforce row-level scoping at the data layer so even a buggy tool handler cannot cross boundaries.
+## Keep MCP tools narrow
 
-## 2. Narrow, Schema-Validated MCP Tool Contracts
+Generic tools like `run_query` or `fetch_url` expand the blast radius and give the model more room to make bad calls. Small, typed tools are easier to validate and easier to debug.
 
-Wide, multipurpose tools (`run_query`, `fetch_url`) increase both attack surface and hallucination rates. Prefer small, typed, purpose-built tools:
+Reject unexpected fields with a schema, cap array sizes and limits, and return compact JSON instead of raw database rows. If a tool mutates state, keep it separate from read tools and put explicit confirmation or policy checks in front of it.
 
-- Validate inputs strictly with schemas (reject unexpected fields, bound array/limit sizes, allow-list enums).
-- Return structured, compact payloads—don't dump raw 50 KB database rows into context and hope the model extracts the right field.
-- Separate **read tools** from **side-effect tools**, and require explicit confirmation or policy checks before mutating state.
+## Reduce drift in long conversations
 
-## 3. Ground Claims Against Retrieved Context
+In multi-turn chats, assistants tend to paraphrase earlier paraphrases until small details change. Three habits help keep replies tied to real data:
 
-Multi-turn assistants drift over long conversations—paraphrasing a previous paraphrase until facts quietly change. Reduce drift with three concrete layers:
+1. Require answers about user-specific facts to come from tool output in the current turn rather than prior memory or model guesses.
+2. Return an explicit `not_found` state from tools when nothing matches, and tell the model to say it does not have the data.
+3. Run deterministic checks on final output when accuracy matters, such as verifying allowed citations, JSON shape, or Bedrock Guardrails rules.
 
-1. **Source-first prompting:** require answers about user-specific or policy-specific facts to come from tool outputs retrieved in the current turn (or explicit verified context), not model priors.
-2. **Clear refusal paths:** explicitly instruct the model—and expose structured `"not_found"` tool states—so saying *"I don't have that information"* is cheaper than guessing.
-3. **Output validation where stakes are high:** check critical invariants (allowed citations, JSON structure, forbidden PII/policy patterns, or Bedrock Guardrails checks) before returning the final response.
+## Cap loops and timeouts
 
-## 4. Bound Loops, Latency, and Failure Modes
+When a tool fails unexpectedly, an unconstrained agent will keep retrying until it burns through latency and token budgets. Set a hard cap on tool calls per turn and a timeout per tool. Return short error messages that explain what failed without exposing stack traces.
 
-Agentic workflows fail in expensive ways when a tool returns an unexpected error:
+## Log structured turn traces
 
-- Cap maximum tool-call iterations per user turn.
-- Set explicit per-tool timeouts and return concise, actionable error messages the model can safely communicate instead of raw stack traces.
-- Keep fallback responses predictable when upstream model or MCP calls degrade.
+If you cannot inspect a bad turn, you are left guessing at prompt tweaks. Record which tools ran, their validated inputs, latency, status, token counts, stop reason, and whether any guardrail fired. Redact PII before storing those logs.
 
-## 5. Make Every Turn Debuggable
-
-You can't fix hallucinations you can't inspect. Log structured turn traces (with PII redacted as required):
-
-- Which tools were invoked, with what validated arguments, and their latency/status.
-- What guardrail rule triggered (if a response was blocked, rewritten, or escalated).
-- Token usage and stop reason per turn.
-
-## Takeaway
-
-Prompts set intent; **architecture enforces guarantees**. Binding identity server-side, keeping MCP tools narrow, giving the model explicit `"not_found"` states, and tracing every turn turn an interesting AI prototype into a system teams can safely run in production.
-
-*(For a high-level overview of my work on a production agentic assistant, see [Coach Bo](/projects/coach-bo/).)*
+For a short overview of my work on a production agentic assistant, see [Coach Bo](/projects/coach-bo/).

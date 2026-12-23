@@ -1,72 +1,68 @@
 ---
 title: "Building a Home Assistant Integration for ShineMonitor Solar Plants"
-description: "Reverse-engineering the Eybond ShineMonitor web API—SHA-1 request signing, dynamic sensor discovery, and handling offline inverters cleanly in Home Assistant."
+description: "Notes from reverse-engineering the Eybond ShineMonitor web API: SHA-1 request signing, 5-minute polling, dynamic sensor discovery, and overnight offline handling."
 date: "2026-12-22"
 tags: ["home-assistant", "solar", "python", "reverse-engineering", "open-source"]
 draft: false
 ---
 
-If your solar inverter reports to [shinemonitor.com](https://shinemonitor.com/), you get a dated web dashboard—and no official Home Assistant integration. I built [**ha-shinemonitor**](https://github.com/tarun7singh/ha-shinemonitor) to pull plant energy counters, real-time PV/grid telemetry, and inverter alarms directly into Home Assistant's Energy Dashboard.
+Solar inverters that report to [shinemonitor.com](https://shinemonitor.com/) only come with an old jQuery web dashboard and no official Home Assistant integration. I wrote [ha-shinemonitor](https://github.com/tarun7singh/ha-shinemonitor) so plant energy totals, PV telemetry, and alarms show up in Home Assistant's Energy Dashboard.
 
-Here is how the reverse-engineered API works and the quirks worth knowing if you're integrating with Eybond-backed portals (ShineMonitor, WatchPower, SmartESS, SolarPower, Dessmonitor).
+The same backend (Eybond's Shine cloud) is used by WatchPower, SmartESS, SolarPower, and Dessmonitor. Only the `company-key` parameter changes between portals.
 
-## 1. The Request Signing Scheme
+## Request signing
 
-All observed traffic goes over `GET` to `https://web.shinemonitor.com/public/` and uses a custom SHA-1 signature. Every query parameter included in the URL must appear in the signed string in the **exact same order**:
+Every observed request is a `GET` to `https://web.shinemonitor.com/public/` with a SHA-1 `sign` query parameter. The parameters in the URL must match the signed string in the exact same order:
 
 ```text
 GET https://web.shinemonitor.com/public/?sign=<sha1>&salt=<ms>&[token=<hex>&]action=<action>&...&i18n=en_US&lang=en_US
 ```
 
-- **Login (no token yet):**
-  ```text
-  pwdSha1 = SHA1(password_utf8)
-  action_suffix = "&action=auth&usr=" + USR + "&company-key=" + COMPANY_KEY
-  sign = SHA1(salt + pwdSha1 + action_suffix)
-  ```
-- **All post-auth calls:**
-  ```text
-  action_suffix = "&action=<action>&<k1=v1>&...&i18n=en_US&lang=en_US"
-  sign = SHA1(salt + secret + token + action_suffix)
-  ```
+For login, before you have a token:
 
-Every response echoes `x-eybond-action: <action>` and follows a predictable envelope:
+```text
+pwdSha1 = SHA1(password_utf8)
+action_suffix = "&action=auth&usr=" + USR + "&company-key=" + CK
+sign = SHA1(salt + pwdSha1 + action_suffix)
+```
+
+For calls after login:
+
+```text
+action_suffix = "&action=<action>&<k1=v1>&...&i18n=en_US&lang=en_US"
+sign = SHA1(salt + secret + token + action_suffix)
+```
+
+Each response includes an `x-eybond-action` header and wraps the payload in the same JSON envelope:
 
 ```json
 { "err": 0, "desc": "ERR_NONE", "dat": { ... } }
 ```
 
-Two non-zero codes are **not real errors** and should be handled gracefully:
+Two non-zero codes happen during normal operation:
 
-- `err: 12` (`ERR_NO_RECORD`) — normal when an inverter is asleep/offline (e.g., at night).
-- `err: 264` (`ERR_NOT_FOUND_DEVICE_WARNING`) — no active alarms.
+- `err: 12` (`ERR_NO_RECORD`): empty result, which is common at night when the inverter goes offline.
+- `err: 264` (`ERR_NOT_FOUND_DEVICE_WARNING`): no active alarms.
 
-## 2. Polling Flow That Matches Reality
+## Polling every 5 minutes
 
-The datalogger uploads roughly every **5 minutes** (`datFetch=300`), so polling faster than 300 seconds just hits cached cloud state. Each coordinator tick runs four steps:
+The datalogger uploads roughly every 5 minutes (`datFetch=300`), so the default poll interval is 300 seconds. Polling faster only returns the same cached cloud reading.
 
-1. `queryPlantDeviceStatus` — check `status` and `comStatus` per inverter.
-2. `queryDeviceRealLastData` — fetch instantaneous sensors **only** for devices where `comStatus=1`.
-3. `queryPlantDeviceDesignatedInformation` — read `energy_today` and `energy_total`, which stay available even when the inverter stops communicating overnight.
-4. `webQueryPlantsWarning` — surface active plant alarms as a `binary_sensor`.
+Each poll runs four calls:
 
-## 3. Dynamic Sensor Discovery
+1. `queryPlantDeviceStatus` to get `status` and `comStatus` for each device.
+2. `queryDeviceRealLastData` only for devices with `comStatus=1`.
+3. `queryPlantDeviceDesignatedInformation` for `energy_today` and `energy_total`, which stay available even when the inverter stops reporting overnight.
+4. `webQueryPlantsWarning` for plant alarms.
 
-Instead of hardcoding inverter models, the integration discovers fields from `queryPlantDeviceChartsFieldsByType`. That supports both single-phase and three-phase grid-tie inverters automatically, exposing:
+## Discovering sensors dynamically
 
-- PV1/PV2/PV3 voltage (V) and current (A)
-- Grid R/S/T voltage/current and line voltages RS/ST/TR
-- Grid frequency (Hz), bus voltage (V)
-- Ambient and radiator temperatures (°C)
-- Output active, apparent, and reactive power
-- `online` and `communicating` binary sensors
+Inverter models expose different field lists, so the integration reads fields from `queryPlantDeviceChartsFieldsByType` instead of hardcoding them. On a standard grid-tie inverter that covers PV1/PV2/PV3 voltage and current, grid phase voltages and currents (R/S/T and line RS/ST/TR), grid frequency, bus voltage, ambient and radiator temperatures, and active/apparent/reactive power, plus `online` and `communicating` binary sensors.
 
-## 4. Known Trade-offs (Be Honest in v1)
+## Limitations in v1
 
-- **Read-only:** v1 exposes telemetry and alarms only—no inverter parameter writes.
-- **SHA-1 password storage:** The cloud API itself expects the SHA-1 digest as the effective credential, so rotate/use a dedicated password if you store config locally.
-- **5-minute cadence:** Driven by the cloud datalogger (`datFetch=300`), not the integration.
+- Read-only. It does not write inverter settings.
+- The password is stored as SHA-1 because that is the credential the API accepts. Use a dedicated password if you care about local config storage.
+- Updates are capped by the datalogger's 5-minute upload cadence.
 
-## Credits & Source
-
-The full reverse-engineered endpoint spec lives in [`docs/shinemonitor-api.md`](https://github.com/tarun7singh/ha-shinemonitor/blob/main/docs/shinemonitor-api.md), and the architecture took inspiration from `andreas-glaser/ha-dessmonitor` (MIT). If you want to try it via HACS, check out [`tarun7singh/ha-shinemonitor`](https://github.com/tarun7singh/ha-shinemonitor).
+The full API spec and captured payload shapes are in [docs/shinemonitor-api.md](https://github.com/tarun7singh/ha-shinemonitor/blob/main/docs/shinemonitor-api.md). The structure draws from `andreas-glaser/ha-dessmonitor` (MIT), and the repository installs as a custom HACS integration: [tarun7singh/ha-shinemonitor](https://github.com/tarun7singh/ha-shinemonitor).
