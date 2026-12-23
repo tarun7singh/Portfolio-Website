@@ -499,6 +499,35 @@ html.dark .blog-prose :not(pre) > code {
   border-radius: 8px;
 }
 
+.blog-figure {
+  margin: 1.75rem 0;
+}
+
+.blog-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #0d111b;
+}
+
+html.dark .blog-figure img {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.blog-figure figcaption {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #64748b;
+  text-align: center;
+}
+
+html.dark .blog-figure figcaption {
+  color: #8891a5;
+}
+
 html.dark .blog-table-wrap {
   border-color: rgba(255, 255, 255, 0.1);
 }

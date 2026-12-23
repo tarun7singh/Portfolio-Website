@@ -26,6 +26,8 @@ I fixed it in three passes.
 | Total transfer size | 547 KiB | 414 KiB | -24% |
 | CLS | 0 | 0 | 0 |
 
+![Mobile Lighthouse metrics across each optimization pass from baseline live (73) to warm RSC (82)](/images/blog/lighthouse-before-after.webp)
+
 ## 1. Turn off Cloudflare Rocket Loader
 
 In the live HTML, Cloudflare Rocket Loader had rewritten every Next.js script tag to `type="<hash>-text/javascript"`. That gets in the way of Next.js hydration and adds extra main-thread work.
@@ -59,14 +61,53 @@ Total payload dropped from 482 KiB to 451 KiB after that deploy.
 
 `app/page.tsx` had `"use client"` at the top, so every section hydrated on the client and pulled `framer-motion` into the main bundle.
 
-Switching those sections to Server Components let me drop `framer-motion` from the homepage and use plain CSS transitions for hover states (`transition-transform duration-200 hover:-translate-y-1`). I also moved the open source pull request fetch to the server with `next: { revalidate: 86400 }`, which removed the client loading skeleton and put the links directly in the HTML.
+Switching those sections to Server Components let me drop `framer-motion` from the homepage and use plain CSS transitions for hover states (`transition-transform duration-200 hover:-translate-y-1`). I also moved the open source pull request fetch to the server with `next: { revalidate: 86400 }`, which removed the client loading skeleton and put the links directly in the HTML:
+
+```ts
+// lib/oss.ts
+const CONTRIBUTIONS_URL =
+  "https://data.tarunsingh.dev/portfolio-assets/tarun-pull-requests.json";
+
+export async function getOpenSourceContributions(): Promise<IContributions> {
+  try {
+    const response = await fetch(CONTRIBUTIONS_URL, {
+      next: { revalidate: 86400 },
+    });
+    if (!response.ok) return {};
+    const data = (await response.json()) as IContributions;
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+```
 
 Before that change, 24 elements on `/` shipped in SSR HTML with `style="opacity:0"` waiting for scroll observers. After removing those animations, the count went to 0. Transfer size fell to 414 KiB, Speed Index dropped to 2.2 s, and TBT fell from 1,260 ms to 690 ms.
 
 ## Other bugs I found along the way
 
-- `next.config.js` set `Cache-Control: public, max-age=9999999999, must-revalidate` on static assets. Cloudflare clamped that to `2147483647` seconds (about 68 years), which pinned an old `og.png` at the edge. I lowered it to `public, max-age=86400, stale-while-revalidate=604800` and switched the OpenGraph card to `/og-image.png` (1200x630, 82 KB).
+- `next.config.js` set `Cache-Control: public, max-age=9999999999, must-revalidate` on static assets. Cloudflare clamped that to `2147483647` seconds (about 68 years), which pinned an old `og.png` at the edge. I lowered it and added `webp` and `pdf` to the matcher, then switched the OpenGraph card to `/og-image.png` (1200x630, 82 KB):
+
+```js
+// next.config.js
+async headers() {
+  return [
+    {
+      source: "/:all*(svg|png|webp|css|mp3|pdf)",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=86400, stale-while-revalidate=604800",
+        },
+      ],
+    },
+  ];
+}
+```
+
 - `public/images/me.webp`, referenced directly by `Person.image` in JSON-LD, was 735 KB at 1199x1199. Resizing it to 640x640 at quality 84 brought it down to 32 KB.
 - Removing `opacity:0` from the featured project card exposed a contrast bug on `bg-blue-900` (`#3c6cff`). Changing the background to `#2347c9` with `#ffffff` and `#e5e7eb` text raised contrast to 7.46:1 and 6.02:1 and put Accessibility back at 100.
+
+![Homepage Projects section after moving to Server Components and fixing the Coach Bo card background to #2347c9](/images/blog/portfolio-homepage-after.webp)
 
 Lighthouse still gives 100/100 SEO to pages with stale social cards, broken cache lifetimes, and hidden SSR content. Checking the raw HTML response and Cloudflare's RUM numbers caught all of those.

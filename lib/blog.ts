@@ -90,19 +90,45 @@ export function getTagToneClass(tag: string): string {
 function highlightCode(raw: string, lang: string): string {
   const esc = escapeHtml(raw);
   if (["text", "txt", "md", "markdown"].includes(lang)) return esc;
-  const isJson = lang === "json";
-  const pattern = isJson
-    ? /(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)|(\b-?\d+(?:\.\d+)?\b)|(\b(?:true|false|null)\b)/g
-    : /(\/\/.*$)|(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'])*'|`(?:\\.|[^`])*`)|\b(const|let|var|function|async|await|return|if|else|for|of|in|new|import|from|export|default|try|catch|throw|true|false|null|undefined|type|interface)\b|\b(\d+(?:\.\d+)?)\b/gm;
-
-  return esc.replace(pattern, (...args) => {
-    if (isJson) {
+  if (lang === "json") {
+    const pattern =
+      /(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)|(\b-?\d+(?:\.\d+)?\b)|(\b(?:true|false|null)\b)/g;
+    return esc.replace(pattern, (...args) => {
       const m = String(args[0]);
       if (args[1]) return `<span class="tok-str">${m}</span>`;
       if (args[2]) return `<span class="tok-num">${m}</span>`;
       if (args[3]) return `<span class="tok-kw">${m}</span>`;
       return m;
-    }
+    });
+  }
+  if (lang === "python" || lang === "py") {
+    const pattern =
+      /(#.*$)|(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'])*')|\b(def|class|async|await|return|if|elif|else|for|in|not|and|or|import|from|as|try|except|raise|continue|break|pass|with|assert|True|False|None)\b|\b(\d+(?:\.\d+)?)\b/gm;
+    return esc.replace(pattern, (...args) => {
+      const m = String(args[0]);
+      if (args[1]) return `<span class="tok-com">${m}</span>`;
+      if (args[2]) return `<span class="tok-str">${m}</span>`;
+      if (args[3]) return `<span class="tok-kw">${m}</span>`;
+      if (args[4]) return `<span class="tok-num">${m}</span>`;
+      return m;
+    });
+  }
+  if (lang === "yaml" || lang === "yml" || lang === "bash" || lang === "sh") {
+    const pattern =
+      /(#.*$)|(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'])*')|^(\s*-?\s*[a-zA-Z0-9_.-]+:)|\b(\d+(?:\.\d+)?)\b/gm;
+    return esc.replace(pattern, (...args) => {
+      const m = String(args[0]);
+      if (args[1]) return `<span class="tok-com">${m}</span>`;
+      if (args[2]) return `<span class="tok-str">${m}</span>`;
+      if (args[3]) return `<span class="tok-kw">${m}</span>`;
+      if (args[4]) return `<span class="tok-num">${m}</span>`;
+      return m;
+    });
+  }
+  const pattern =
+    /(\/\/.*$)|(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'])*'|`(?:\\.|[^`])*`)|\b(const|let|var|function|async|await|return|if|else|for|of|in|new|import|from|export|default|try|catch|throw|continue|break|true|false|null|undefined|type|interface|typeof)\b|\b(\d+(?:\.\d+)?)\b/gm;
+
+  return esc.replace(pattern, (...args) => {
     const m = String(args[0]);
     if (args[1]) return `<span class="tok-com">${m}</span>`;
     if (args[2]) return `<span class="tok-str">${m}</span>`;
@@ -187,6 +213,23 @@ export function renderMarkdownWithToc(mdContent: string): {
       </div>
       <pre><code class="language-${escapeHtml(lang)}">${highlighted}</code></pre>
     </div>\n`;
+  };
+
+  renderer.paragraph = function (token: Tokens.Paragraph) {
+    if (token.tokens.length === 1 && token.tokens[0].type === "image") {
+      const img = token.tokens[0] as Tokens.Image;
+      const alt = escapeHtml(img.text || "");
+      const src = escapeHtml(img.href || "");
+      const caption = alt ? `<figcaption>${alt}</figcaption>` : "";
+      return `<figure class="blog-figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" />${caption}</figure>\n`;
+    }
+    return `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+  };
+
+  renderer.image = function (token: Tokens.Image) {
+    const alt = escapeHtml(token.text || "");
+    const src = escapeHtml(token.href || "");
+    return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" />`;
   };
 
   renderer.table = function (token: Tokens.Table) {

@@ -76,6 +76,21 @@ test("every blog post renders cleanly with SEO tags, valid TOC, and no entity do
       await expect(page.locator(`[id="${href!.slice(1)}"]`)).toHaveCount(1);
     }
 
+    // Code blocks and figures load cleanly
+    expect(await page.locator(".fd-code").count()).toBeGreaterThan(0);
+    const imgs = page.locator("figure.blog-figure img");
+    const imgCount = await imgs.count();
+    expect(imgCount).toBeGreaterThan(0);
+    for (let i = 0; i < imgCount; i++) {
+      const img = imgs.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () =>
+          img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)
+        )
+        .toBeGreaterThan(0);
+    }
+
     // Back link works
     await expect(page.getByRole("link", { name: /All posts/i })).toHaveAttribute(
       "href",

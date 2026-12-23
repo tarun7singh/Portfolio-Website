@@ -10,6 +10,8 @@ When I leave a VPN on, I sometimes forget whether it is still connected or which
 
 It is a small Manifest V3 extension (version 1.0.4) with no framework and no backend.
 
+![Flag Guard popup states rendered from src/popup.html with sample responses](/images/blog/flag-guard-popup-states.webp)
+
 ## Minimal permissions
 
 A toolbar IP check does not need access to browsing history or page contents. `src/manifest.json` requests only `activeTab`, `alarms`, and host permissions for the two lookup APIs:
@@ -81,9 +83,97 @@ const apis = [
 
 One minor quirk: `ipinfo.io/json` returns only the country code, not the full country name, so the parser maps both fields to `data.country`.
 
+The retry loop in `src/background.js` advances `currentApiIndex` on `429` or thrown errors and falls back to the globe icon if every provider fails:
+
+```js
+const maxRetries = apis.length;
+
+for (let attempt = 0; attempt < maxRetries; attempt++) {
+  try {
+    const api = apis[currentApiIndex];
+    const response = await fetch(api.url, {
+      method: "GET",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; Country-Flag-Extension/1.0)",
+        Accept: "application/json",
+      },
+    });
+
+    if (response.status === 429) {
+      currentApiIndex = (currentApiIndex + 1) % apis.length;
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const parsed = api.parseData(data);
+    if (parsed.countryCode && parsed.country) {
+      currentLocationData = { ...parsed, lastUpdated: Date.now() };
+      updateIconWithFlag(parsed.countryCode);
+      return;
+    }
+    throw new Error("Incomplete data from API");
+  } catch (error) {
+    currentApiIndex = (currentApiIndex + 1) % apis.length;
+    if (attempt === maxRetries - 1) {
+      currentLocationData = { error: error.message, lastUpdated: Date.now() };
+      createGlobeIcon();
+    }
+  }
+}
+```
+
 ## Shipping to Chrome and Firefox from one folder
 
-Adding `browser_specific_settings.gecko.id` in `manifest.json` lets the same `src/` directory run on both Chrome and Firefox without a build step.
+Adding `browser_specific_settings.gecko.id` in `manifest.json` lets the same `src/` directory run on both Chrome and Firefox without a build step:
+
+```json
+{
+  "manifest_version": 3,
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "country-flag@example.com"
+    }
+  }
+}
+```
+
+In `background.js`, Firefox background pages still have `window`, while Chrome service workers do not, so periodic checks branch on `typeof window`:
+
+```js
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => {
+    if (isOffline) {
+      isOffline = false;
+      fetchLocationData();
+    }
+  });
+  window.addEventListener("offline", () => {
+    isOffline = true;
+  });
+  setInterval(fetchLocationData, 60 * 1000);
+} else {
+  chrome.alarms.create("refresh", { periodInMinutes: 1 });
+  chrome.alarms.create("network-status", { periodInMinutes: 1 / 60 });
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === "refresh") {
+      fetchLocationData();
+    } else if (alarm.name === "network-status") {
+      const newIsOffline = !navigator.onLine;
+      if (isOffline && !newIsOffline) fetchLocationData();
+      isOffline = newIsOffline;
+    }
+  });
+}
+```
+
+![Flag Guard project overview page on tarunsingh.dev](/images/blog/flag-guard-project-page.webp)
 
 More details:
 
