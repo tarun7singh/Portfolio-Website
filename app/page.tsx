@@ -8,6 +8,7 @@ import {
   Projects,
   Skills,
 } from "components";
+import { LatestWriting } from "components/LatestWriting";
 import { getOpenSourceContributions } from "lib/oss";
 
 const siteUrl = "https://tarunsingh.dev/";
@@ -96,10 +97,11 @@ export default async function HomePage() {
       <Header />
       <main id="content">
         <Hero />
-        <Skills />
-        <OpenSource contributions={contributions} />
         <Experience />
         <Projects />
+        <LatestWriting />
+        <Skills />
+        <OpenSource contributions={contributions} />
         <Contact />
       </main>
       <Footer />

@@ -14,13 +14,13 @@ const experience = [
   },
   {
     title: "Full Stack Web Developer",
-    place: "Neuravue",
-    date: "Mar 2022 - Aug 2023",
+    place: "SOTI Inc",
+    date: "Jan 2023 - Aug 2023",
   },
   {
     title: "Full Stack Web Developer",
-    place: "SOTI Inc",
-    date: "Jan 2023 - Aug 2023",
+    place: "Neuravue",
+    date: "Mar 2022 - Aug 2023",
   },
   {
     title: "Full Stack Web Developer",

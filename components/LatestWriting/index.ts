@@ -1,0 +1,1 @@
+export { LatestWriting } from "./component";

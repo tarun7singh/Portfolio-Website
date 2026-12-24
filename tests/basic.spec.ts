@@ -75,6 +75,22 @@ test("has one canonical homepage heading, rich SEO tags, and ProfilePage JSON-LD
     .textContent();
   expect(jsonLd).toContain('"@type":"ProfilePage"');
   expect(jsonLd).toContain('"@type":"Person"');
+
+  // Option B section ordering + direct blog links on homepage
+  const sectionIds = await page
+    .locator("main section[id]")
+    .evaluateAll((els) => els.map((el) => el.id));
+  expect(sectionIds).toEqual([
+    "experience",
+    "projects",
+    "writing",
+    "skills",
+    "open-source",
+    "contact",
+  ]);
+  await expect(
+    page.locator('#writing a[href^="/blog/"]')
+  ).toHaveCount(5); // 4 posts + "View all posts"
 });
 
 test("privacy page has page-specific SEO metadata and isolated JSON-LD", async ({
