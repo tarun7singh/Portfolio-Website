@@ -31,13 +31,14 @@ export async function generateMetadata({
     return { title: "Post Not Found", robots: { index: false, follow: true } };
   }
   const pageUrl = `${siteUrl}/blog/${post.slug}/`;
-  const fullTitle = `${post.title} | Tarun Singh`;
+  const docTitle = post.seoTitle || post.title;
+  const fullTitle = `${docTitle} | Tarun Singh`;
   const postImage = post.image
     ? `${siteUrl}${post.image}`
     : ogImageUrl;
 
   return {
-    title: post.title,
+    title: docTitle,
     description: post.description,
     alternates: { canonical: pageUrl },
     authors: [{ name: "Tarun Singh", url: `${siteUrl}/` }],

@@ -9,6 +9,7 @@ const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 export type BlogPost = {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   date: string;
   updated?: string;
@@ -139,6 +140,60 @@ function highlightCode(raw: string, lang: string): string {
   });
 }
 
+const PUBLIC_DIR = path.join(process.cwd(), "public");
+const imageSizeCache = new Map<string, { width: number; height: number } | null>();
+
+function getLocalImageSize(src: string): { width: number; height: number } | null {
+  if (!src.startsWith("/") || src.startsWith("//")) return null;
+  const cached = imageSizeCache.get(src);
+  if (cached !== undefined) return cached;
+
+  let dims: { width: number; height: number } | null = null;
+  try {
+    const filePath = path.join(PUBLIC_DIR, src.slice(1));
+    if (fs.existsSync(filePath)) {
+      const buf = fs.readFileSync(filePath);
+      // PNG: IHDR width/height at offset 16/20
+      if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47) {
+        dims = { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+      } else if (
+        buf.length >= 30 &&
+        buf.toString("ascii", 0, 4) === "RIFF" &&
+        buf.toString("ascii", 8, 12) === "WEBP"
+      ) {
+        const chunk = buf.toString("ascii", 12, 16);
+        if (chunk === "VP8X") {
+          dims = {
+            width: 1 + buf.readUIntLE(24, 3),
+            height: 1 + buf.readUIntLE(27, 3),
+          };
+        } else if (chunk === "VP8 ") {
+          dims = {
+            width: buf.readUInt16LE(26) & 0x3fff,
+            height: buf.readUInt16LE(28) & 0x3fff,
+          };
+        } else if (chunk === "VP8L") {
+          const bits = buf.readUInt32LE(21);
+          dims = {
+            width: (bits & 0x3fff) + 1,
+            height: ((bits >> 14) & 0x3fff) + 1,
+          };
+        }
+      }
+    }
+  } catch {
+    dims = null;
+  }
+  imageSizeCache.set(src, dims);
+  return dims;
+}
+
+function imgAttrs(src: string, alt: string): string {
+  const dims = getLocalImageSize(src);
+  const wh = dims ? ` width="${dims.width}" height="${dims.height}"` : "";
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${wh} loading="lazy" decoding="async" />`;
+}
+
 export function getAllPosts(): BlogPost[] {
   if (!fs.existsSync(BLOG_DIR)) return [];
   const files = fs
@@ -156,6 +211,7 @@ export function getAllPosts(): BlogPost[] {
     return {
       slug,
       title: String(data.title || slug),
+      seoTitle: data.seoTitle ? String(data.seoTitle) : undefined,
       description: String(data.description || ""),
       date: String(data.date || ""),
       updated: data.updated ? String(data.updated) : undefined,
@@ -243,18 +299,16 @@ export function renderMarkdownWithToc(mdContent: string): {
   renderer.paragraph = function (token: Tokens.Paragraph) {
     if (token.tokens.length === 1 && token.tokens[0].type === "image") {
       const img = token.tokens[0] as Tokens.Image;
-      const alt = escapeHtml(img.text || "");
-      const src = escapeHtml(img.href || "");
-      const caption = alt ? `<figcaption>${alt}</figcaption>` : "";
-      return `<figure class="blog-figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" />${caption}</figure>\n`;
+      const alt = img.text || "";
+      const src = img.href || "";
+      const caption = alt ? `<figcaption>${escapeHtml(alt)}</figcaption>` : "";
+      return `<figure class="blog-figure">${imgAttrs(src, alt)}${caption}</figure>\n`;
     }
     return `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
   };
 
   renderer.image = function (token: Tokens.Image) {
-    const alt = escapeHtml(token.text || "");
-    const src = escapeHtml(token.href || "");
-    return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" />`;
+    return imgAttrs(token.href || "", token.text || "");
   };
 
   renderer.table = function (token: Tokens.Table) {

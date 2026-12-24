@@ -1,6 +1,7 @@
 ---
 title: "Cutting Next.js Portfolio TBT from 1,500 ms to 690 ms"
-description: "What I changed on tarunsingh.dev after a Lighthouse and Cloudflare RUM audit: turning off Rocket Loader, disabling unused PostHog scripts, and moving the homepage back to Server Components."
+seoTitle: "Cutting Next.js TBT from 1,500 ms to 690 ms"
+description: "How I cut TBT 54% on tarunsingh.dev: turning off Rocket Loader, disabling unused PostHog scripts, and moving the homepage to Server Components."
 date: "2026-12-22"
 image: "/images/blog/og/cutting-nextjs-tbt-by-54-percent.png"
 tags: ["nextjs", "performance", "seo", "cloudflare", "posthog"]

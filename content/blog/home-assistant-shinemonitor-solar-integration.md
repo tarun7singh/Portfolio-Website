@@ -1,6 +1,7 @@
 ---
 title: "Building a Home Assistant Integration for ShineMonitor Solar Plants"
-description: "Notes from reverse-engineering the Eybond ShineMonitor web API: SHA-1 request signing, 5-minute polling, dynamic sensor discovery, and overnight offline handling."
+seoTitle: "Home Assistant ShineMonitor Solar Integration"
+description: "Reverse-engineering the Eybond ShineMonitor API for Home Assistant: SHA-1 signing, 5-minute polling, dynamic sensors, and overnight handling."
 date: "2026-08-18"
 updated: "2026-12-22"
 image: "/images/blog/og/home-assistant-shinemonitor-solar-integration.png"

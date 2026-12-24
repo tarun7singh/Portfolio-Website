@@ -87,6 +87,10 @@ test("every blog post renders cleanly with SEO tags, valid TOC, and no entity do
     expect(imgCount).toBeGreaterThan(0);
     for (let i = 0; i < imgCount; i++) {
       const img = imgs.nth(i);
+      const w = Number((await img.getAttribute("width")) || 0);
+      const h = Number((await img.getAttribute("height")) || 0);
+      expect(w, `width attr on image ${i} of ${slug}`).toBeGreaterThan(0);
+      expect(h, `height attr on image ${i} of ${slug}`).toBeGreaterThan(0);
       await img.scrollIntoViewIfNeeded();
       await expect
         .poll(async () =>

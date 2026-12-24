@@ -7,10 +7,10 @@ import Link from "next/link";
 const siteUrl = "https://tarunsingh.dev";
 const pageUrl = `${siteUrl}/resume/`;
 const ogImageUrl = `${siteUrl}/og-image.png`;
-const pageTitle = "Resume — Senior Software Engineer (AI & Full Stack)";
+const pageTitle = "Resume: Senior Software Engineer";
 const fullTitle = `${pageTitle} | Tarun Singh`;
 const pageDescription =
-  "Resume of Tarun Singh (tarun7singh), Senior Software Engineer at Criteria Corp. Experience across AI systems (AWS Bedrock, LangChain, MCP), TypeScript, React, Node.js, and Laravel.";
+  "Resume of Tarun Singh (tarun7singh), Senior Software Engineer at Criteria Corp building AI systems with AWS Bedrock, LangChain, MCP, and TypeScript.";
 
 const jsonLd = {
   "@context": "https://schema.org",
