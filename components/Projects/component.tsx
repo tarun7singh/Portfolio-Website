@@ -56,7 +56,7 @@ export const Projects: FC = () => {
             <div className="absolute -bottom-24 right-20 h-56 w-56 rounded-full border border-white-900 opacity-10" />
             <div className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
               <div>
-                <p className="mb-5 text-sm font-medium uppercase tracking-[0.2em] text-white-900">
+                <p className="mb-5 text-sm font-medium uppercase tracking-[0.2em] text-white-900 whitespace-nowrap">
                   Featured project · 01
                 </p>
                 <h3 className="text-3xl font-bold md:text-4xl">Coach Bo</h3>

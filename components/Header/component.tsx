@@ -15,10 +15,10 @@ enum Themes {
 }
 
 const navLinks = [
-  { href: "/#skills", label: "Skills" },
   { href: "/#experience", label: "Experience" },
   { href: "/#projects", label: "Projects" },
   { href: "/blog/", label: "Blog" },
+  { href: "/#skills", label: "Skills" },
   { href: "/open-source/", label: "Open Source" },
   { href: "/resume/", label: "Resume" },
   { href: "/#contact", label: "Contact" },
