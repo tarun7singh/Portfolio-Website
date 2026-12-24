@@ -1,0 +1,30 @@
+# Tarun Singh
+
+> Senior Software Engineer at Criteria Corp (India). Builds production AI systems (AWS Bedrock, LangChain, Model Context Protocol) and full-stack web software (TypeScript, React, Next.js, Node.js, PHP/Laravel).
+
+## Profiles
+- Website: https://tarunsingh.dev/
+- GitHub: https://github.com/tarun7singh
+- LinkedIn: https://www.linkedin.com/in/tarun7singh/
+- X / Twitter: https://twitter.com/tarun7singh
+- Email: hello@tarunsingh.dev
+
+## Key Pages
+- [Homepage](https://tarunsingh.dev/): Bio, skills, open source, experience, projects, and contact.
+- [Resume](https://tarunsingh.dev/resume/): Experience at Criteria Corp, RBC, SOTI, Basebuild, Neuravue, Kisan Network, and Dockendale.
+- [Open Source](https://tarunsingh.dev/open-source/): Merged pull requests across Uptime Kuma, Shields.io, freeCodeCamp, and personal repositories.
+- [Coach Bo](https://tarunsingh.dev/projects/coach-bo/): Production agentic AI coaching assistant built with AWS Bedrock, LangChain, and MCP at Criteria Corp.
+- [Flag Guard](https://tarunsingh.dev/projects/flag-guard/): Zero-tracking Manifest V3 Chrome and Firefox VPN country-flag extension.
+- [Flag Guard Privacy Policy](https://tarunsingh.dev/flag-guard/privacy/): Permissions and data handling details.
+
+## Blog
+- [Blog Index](https://tarunsingh.dev/blog/)
+- [RSS Feed](https://tarunsingh.dev/rss.xml)
+- [Cutting Next.js Portfolio TBT from 1,500 ms to 690 ms](https://tarunsingh.dev/blog/cutting-nextjs-tbt-by-54-percent/): Turning off Cloudflare Rocket Loader, disabling unused PostHog bundles, and moving the homepage back to Server Components.
+- [Identity & Hallucination Safeguards for Production Agentic AI (Bedrock, LangChain & MCP)](https://tarunsingh.dev/blog/agentic-ai-guardrails-bedrock-langchain-mcp/): Server-side identity binding, narrow MCP tools, loop caps, and structured turn traces.
+- [Building a Home Assistant Integration for ShineMonitor Solar Plants](https://tarunsingh.dev/blog/home-assistant-shinemonitor-solar-integration/): SHA-1 signing, 5-minute polling, dynamic sensor discovery, and overnight error handling in `ha-shinemonitor`.
+- [Building a Zero-Tracking VPN Country Flag Extension (Manifest V3)](https://tarunsingh.dev/blog/flag-guard-zero-tracking-vpn-extension/): OffscreenCanvas icon rendering, HTTP 429 provider rotation, and minimal `activeTab` + `alarms` permissions.
+
+## Feeds
+- Sitemap: https://tarunsingh.dev/sitemap.xml
+- RSS: https://tarunsingh.dev/rss.xml
