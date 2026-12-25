@@ -55,7 +55,7 @@ ${categories}
   <channel>
     <title>Tarun Singh: Blog</title>
     <link>${siteUrl}/blog/</link>
-    <description>Short engineering write-ups on production AI systems, Next.js performance, browser extensions, and open source tools.</description>
+    <description>Short engineering write-ups on AI systems, Next.js performance, browser extensions, and open source tools.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>

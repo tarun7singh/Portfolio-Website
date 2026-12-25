@@ -1,6 +1,6 @@
 # Tarun Singh
 
-> Senior Software Engineer at Criteria Corp (India). Builds production AI systems (AWS Bedrock, LangChain, Model Context Protocol) and full-stack web software (TypeScript, React, Next.js, Node.js, PHP/Laravel).
+> Senior Software Engineer at Criteria Corp (India). Builds AI systems (AWS Bedrock, LangChain, Model Context Protocol) and full-stack web software (TypeScript, React, Next.js, Node.js, PHP/Laravel).
 
 ## Profiles
 - Website: https://tarunsingh.dev/
