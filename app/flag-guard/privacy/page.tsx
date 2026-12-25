@@ -83,7 +83,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
+        alt: "Tarun Singh, Senior Software Engineer building AI systems and full-stack products",
       },
     ],
   },
@@ -96,7 +96,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: ogImageUrl,
-        alt: "Tarun Singh, Senior Software Engineer building production AI systems and full-stack products",
+        alt: "Tarun Singh, Senior Software Engineer building AI systems and full-stack products",
       },
     ],
   },

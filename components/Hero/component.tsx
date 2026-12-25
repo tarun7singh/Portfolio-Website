@@ -30,7 +30,7 @@ export const Hero: FC = () => {
         {"Senior Software Engineer"}{" "}
         <HeroLink title={"Criteria Corp"} href="https://www.criteriacorp.com" />
         <br />
-        {"Building production AI systems and full-stack products"}
+        {"Building AI systems and full-stack products"}
         <br />
         {"Previously a Full Stack Developer at"}{" "}
         <HeroLink title={"RBC"} href="https://rbcroyalbank.com" /> {", "}

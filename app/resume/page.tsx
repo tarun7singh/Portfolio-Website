@@ -45,7 +45,7 @@ const experience = [
     period: "Feb 2025 – Present",
     stack: "TypeScript · React · Node.js · PHP/Laravel · AWS Bedrock · LangChain · MCP",
     bullets: [
-      "Building production AI systems and full-stack products across backend, frontend, and agentic workflows.",
+      "Building AI systems and full-stack products across backend, frontend, and agentic workflows.",
       "Worked on Coach Bo, a production agentic AI coaching assistant combining AWS Bedrock, LangChain, and MCP tools with identity and hallucination safeguards.",
     ],
   },
@@ -213,7 +213,7 @@ export default function ResumePage() {
               Summary
             </h2>
             <p className="mt-3 text-base leading-7 text-black-700 dark:text-white-700">
-              Senior Software Engineer building production AI systems and
+              Senior Software Engineer building AI systems and
               full-stack web products with TypeScript, React, Next.js, Node.js,
               PHP/Laravel, AWS Bedrock, LangChain, and Model Context Protocol
               (MCP). Experienced taking products from ideation through cloud
