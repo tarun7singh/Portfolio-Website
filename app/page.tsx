@@ -22,7 +22,7 @@ const jsonLd = {
       url: siteUrl,
       name: "Tarun Singh",
       description:
-        "Portfolio of Tarun Singh, a Senior Software Engineer building production AI systems and full-stack products.",
+        "Portfolio of Tarun Singh, a Senior Software Engineer building AI systems and full-stack products.",
       inLanguage: "en-US",
       publisher: { "@id": `${siteUrl}#person` },
     },
@@ -44,7 +44,7 @@ const jsonLd = {
         url: "https://www.criteriacorp.com",
       },
       description:
-        "Senior Software Engineer building production AI systems and full-stack products with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
+        "Senior Software Engineer building AI systems and full-stack products with TypeScript, React, Node.js, Laravel, and AWS Bedrock.",
       email: "mailto:hello@tarunsingh.dev",
       sameAs: [
         "https://github.com/tarun7singh",
